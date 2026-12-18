@@ -37,6 +37,9 @@ body{background:radial-gradient(ellipse at center,#3e2521,#0b060b 83%)}#mesa{pos
 @media(max-width:700px){#mesa{left:2%;width:96%;border-radius:14px;transform:none}#walnut{border-radius:7px}}
 #read,#guide{top:max(calc(1.7vh + 2vw + 9px),env(safe-area-inset-top))}#read{left:max(25px,4vw)}#guide{right:max(25px,4vw)}
 @media(max-height:510px){#read,#guide{top:17px;font-size:13px}}
+#stage{height:100%!important;filter:none}#mesa{display:none}body.flat #mesa{display:block}body{background:#120804}#lens{background:linear-gradient(#1004028c,transparent 18%,transparent 78%,#130400aa),radial-gradient(ellipse,transparent 50%,#13030075);mask-image:none;backdrop-filter:none}
+#read,#guide{top:max(12px,env(safe-area-inset-top));border:1px solid #ffc77777;background:#19142df5;color:#ffde90}#read{left:13px}#guide{right:13px}
+nav{background:#18132cf5;border:1px solid #d2a64a88;box-shadow:0 10px 30px #0f0504aa}nav #prev{background:#373052}nav #action{background:#a51638}nav #next,nav #next:hover{background:linear-gradient(#ffda67,#ffa718)}
 </style>
 <div id=mesa><canvas id=walnut></canvas></div><canvas id=shade hidden></canvas><canvas id=stage></canvas><canvas id=flat hidden></canvas><div id=lens></div><div id=caption aria-live=polite></div><button id=read hidden>Ampliar texto</button><dialog id=reading><div id=letters></div><button onclick="$('reading').close()">Volver</button></dialog><canvas id=dust></canvas><div id=hint></div>
 <button id=guide onclick="$('help').showModal()">?  Ayuda</button><dialog id=help><h2>Cómo ver la tarjeta</h2><p>Papá, pulsa el botón dorado para avanzar, una página a la vez. Usa «Atrás» para volver.</p><p>También puedes girar la rueda del ratón hacia abajo para avanzar o hacia arriba para volver. Mueve el ratón sin pulsar para mirar de lado.</p><p>Pulsa «Ampliar texto» para leer la dedicatoria en grande. Toca una foto para ampliarla. Tócala de nuevo para volver. En la última página, pulsa «Abrir regalo».</p><button onclick="$('help').close()">Entendido</button></dialog>
@@ -59,21 +62,21 @@ function text(t,y,s,f=navy,family='Georgia,serif',x=400,max=710){c.fillStyle=f;c
 function star(x,y,r,f){poly([x,y-r,x+r*.2,y-r*.2,x+r*.78,y,x+r*.2,y+r*.2,x,y+r,x-r*.2,y+r*.2,x-r*.78,y,x-r*.2,y-r*.2],f)}
 let fibres
 function walnut(){
-let a=$('walnut'),w=a.width=phone?960:1800,h=a.height=phone?1152:1260,q=a.getContext('2d'),img=q.createImageData(w,h),pixels=img.data
+let a=$('walnut'),w=a.width=phone?1280:2304,h=a.height=phone?896:1536,q=a.getContext('2d'),img=q.createImageData(w,h),pixels=img.data
 let lut=Float32Array.from({length:65536},()=>rand()*2-1)
 function noise(x,y){
 let u=Math.floor(x),v=Math.floor(y),f=smooth(x-u),g=smooth(y-v),n=(u+257*v)&65535
 return (lut[n]*(1-f)+lut[n+1&65535]*f)*(1-g)+(lut[n+257&65535]*(1-f)+lut[n+258&65535]*f)*g}
 for(let y=0,j=0;y<h;y++){
-let board=Math.floor(y*7/h),v=(y*7/h-board)*180,b=board*298
+let board=Math.floor(y*12/h),v=(y*12/h-board)*180,b=board*298
 for(let x=0;x<w;x++,j+=4){
-let u=x*1800/w+b,dy=v-93,dx=(u-740-b+520*Math.sin(board*3.4))*.17
+let u=x*2680/w+b,dy=v-93,dx=(u-740-b+520*Math.sin(board*3.4))*.17
 let oval=Math.sqrt(dx*dx+dy*dy*.7+320),warp=9*noise(u/300,b+v/95)+3*noise(u/138,v/50+b)+.48*noise(u/47,v/12)+22*Math.exp(-oval*.031)
 let t=v+warp+b,ring=t*.58+2.1*noise(u/430,t/41)+.55*noise(u/80,t/11)
 let dark=Math.pow(.5+.5*Math.sin(ring),7),fine=noise(u/29,t*1.45)
-let light=12*noise(u/400,t/37)+9*noise(u/155,t/6)+7*fine+4*noise(u/8,t*2)+3*(rand()-.5)-dark*13+6*Math.sin(b)-Math.max(0,fine-.59)*52
+let light=12*noise(u/400,t/37)+9*noise(u/155,t/6)+7*fine+4*noise(u/8,t*2)+3*(rand()-.5)-dark*13+12*Math.sin(b)-Math.max(0,fine-.59)*52
 light+=v<1?-28:v<2?11:0
-pixels[j]=139+light*1.35;pixels[j+1]=76+light;pixels[j+2]=39+light*.67;pixels[j+3]=255
+pixels[j]=119+light*1.15;pixels[j+1]=72+light*.83;pixels[j+2]=42+light*.56;pixels[j+3]=255
 }}
 q.putImageData(img,0,0)
 let glow=q.createRadialGradient(w*.4,h*.36,0,w*.5,h*.48,w*.73);glow.addColorStop(0,'#ffcd8136');glow.addColorStop(.56,'#481f081b');glow.addColorStop(1,'#15030293');q.fillStyle=glow;q.fillRect(0,0,w,h)
@@ -132,7 +135,9 @@ if(i===3){if(!k){rect(384,178,32,322,navy);for(let j=-2;j<=2;j++){let x=400+j*11
 if(i===4){if(!k){circle(400,308,176,navy);circle(400,308,162,milk)}
 else{c.lineCap='round';for(let f of ['#7f351a','#ff8500']){c.lineWidth=f[1]=='7'?65:48;c.strokeStyle=f;c.beginPath();c.moveTo(300,411);c.bezierCurveTo(775,138,425,85,400,271);c.bezierCurveTo(370,85,25,138,500,411);c.moveTo(235,346);c.quadraticCurveTo(400,510,565,346);c.stroke()}for(let j=0;j<28;j++)circle(255+rand()*295,221+rand()*148,5,milk);rect(60,458,680,42,teal)}}
 grain(800,500);return a}
-function photo(i){let p=pics[[0,1,0,0,2][i]],w=i==4?412:660,h=Math.round((w-32)*p.height/p.width)+56,a=use(canvas(w,h));rect(0,0,w,h,'#fffdf2');c.filter='sepia(7%)';c.drawImage(p,16,16,w-32,h-56);c.filter='none';if(i==1){c.strokeStyle='#b38e4f';c.lineWidth=8;c.beginPath();c.roundRect(65,-15,36,123,17);c.stroke()}return a}
+function photo(i){let p=pics[[0,1,0,0,2][i]],w=i==4?412:660,h=Math.round((w-32)*p.height/p.width)+56,a=use(canvas(w,h));rect(0,0,w,h,'#fffdf2');c.filter='sepia(7%)';c.drawImage(p,16,16,w-32,h-56);c.filter='none';c.strokeStyle='#ba8948';c.lineWidth=2;c.strokeRect(7,7,w-14,h-14)
+for(let x of [10,w-10]){c.save();c.translate(x,h-10);c.scale(x==10?1:-1,1);poly([0,0,60,0,0,-60],navy);line(2,-51,51,-2,brass,3);c.restore()}
+if(i==1){c.strokeStyle='#b38e4f';c.lineWidth=8;c.beginPath();c.roundRect(65,-15,36,123,17);c.stroke()}return a}
 function wheel(){let a=use(canvas(560,560));for(let i=0;i<12;i++){c.save();c.translate(280,280);c.rotate(i*pi/6);poly([0,0,0,-279,139,-241],[red,teal,navy,gold][i%4]);poly([0,0,0,-279,70,-242],'#ffffff24');star(54,-200,22,milk);c.restore()}circle(280,280,100,milk);text('♥',315,106,red,'serif',280);grain(560,560);return a}
 let scene,cam,renderer,book,ray,web=false,turn=null,zoom=1,yaw=0,pitch=0,items=[],left,right,leaf,shadow,normal,base,spin=0,stamp=0,progress=1
 const T=window.THREE,clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),smooth=t=>t*t*(3-2*t)
@@ -143,28 +148,62 @@ function mesh(g,m,parent=book){let o=new T.Mesh(g,m);o.receiveShadow=true;parent
 function setup(){
 renderer=new T.WebGLRenderer({canvas:$('stage'),alpha:true,antialias:!phone});renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap
 scene=new T.Scene;cam=new T.PerspectiveCamera(36,1,.1,100);book=new T.Group;scene.add(book);ray=new T.Raycaster
-let key=new T.DirectionalLight(0xffede0,.57);key.position.set(-5,8,15);key.castShadow=true;key.shadow.mapSize.setScalar(phone?512:2048);Object.assign(key.shadow.camera,{left:-12,right:12,bottom:-12,top:12,near:1,far:40});key.shadow.bias=-.00035;key.shadow.normalBias=.015;key.shadow.radius=4;scene.add(key,new T.HemisphereLight(0xfff6e6,0xe3edff,.63))
+let key=new T.DirectionalLight(0xffebd6,.41);key.position.set(-7,-6,15);key.castShadow=true;key.shadow.mapSize.setScalar(phone?512:2048);Object.assign(key.shadow.camera,{left:-12,right:12,bottom:-12,top:12,near:1,far:40});key.shadow.bias=-.00035;key.shadow.normalBias=.015;key.shadow.radius=4;scene.add(key,new T.HemisphereLight(0xffefd7,0xe6dfff,.48))
 let a=use(canvas(256,256));rect(0,0,256,256,'#777');grain(256,256);normal=texture(a);normal.wrapS=normal.wrapT=T.RepeatWrapping;normal.repeat.set(4,5)
 mats=pages.map(material);for(let n of [0,11]){let mask=use(canvas());c.drawImage(pages[n],0,0);let d=c.getImageData(0,0,800,1000);for(let j=0;j<d.data.length;j+=4)d.data[j]=d.data[j+1]=d.data[j+2]=d.data[j]>165?210:0;c.putImageData(d,0,0);mats[n].metalnessMap=texture(mask);mats[n].metalness=.33;mats[n].roughness=.54}
-reverseMats=mats.map(m=>{let r=m.clone();r.side=T.BackSide;return r});function sheet(x){let g=new T.Group;book.add(g);g.position.x=x;let o=mesh(new T.PlaneGeometry(8,10),mats[0],g);let b=mesh(new T.BoxGeometry(8.02,10.03,.135),new T.MeshStandardMaterial({color:0xd6ba8c}),g);b.position.z=-.075;let rim=mesh(new T.BoxGeometry(8.06,10.07,.04),mats[11],g);rim.position.z=-.17;return o}
+reverseMats=mats.map(m=>{let r=m.clone();r.side=T.BackSide;return r});function sheet(x){let g=new T.Group;book.add(g);g.position.x=x;let o=mesh(new T.PlaneGeometry(8,10),mats[0],g);let b=mesh(new T.BoxGeometry(8.02,10.03,.135),new T.MeshStandardMaterial({color:0xd6ba8c}),g);b.position.z=-.075;let rim=mesh(new T.BoxGeometry(8.06,10.07,.04),mats[11],g);rim.position.z=-.17;b.castShadow=true
+let pad=use(canvas(512,640));c.fillStyle='#170700';c.shadowColor='#0f0200';c.shadowBlur=19;c.shadowOffsetY=6;c.fillRect(40,40,432,560)
+let contact=mesh(new T.PlaneGeometry(9.58,11.52),new T.MeshBasicMaterial({map:texture(pad),transparent:true,opacity:.84,depthWrite:false}),g);contact.position.z=-.203
+return o}
 left=sheet(-4);right=sheet(4)
 let geo=new T.PlaneGeometry(8,10,56,10).translate(4,0,0);base=geo.attributes.position.array.slice();leaf=mesh(geo,mats[0]);leaf.castShadow=true;let back=geo.clone();for(let j=0;j<back.attributes.uv.count;j++)back.attributes.uv.setX(j,1-back.attributes.uv.getX(j));back.setAttribute('position',geo.attributes.position);let reverse=mesh(back,mats[1],leaf);leaf.userData.reverse=reverse
 let sh=use(canvas(256,2)),g=c.createLinearGradient(0,0,256,0);g.addColorStop(0,'#2f180800');g.addColorStop(.5,'#2f180876');g.addColorStop(1,'#2f180800');rect(0,0,256,2,g);shadow=mesh(new T.PlaneGeometry(6,10),new T.MeshBasicMaterial({map:texture(sh),transparent:true,depthWrite:false}))
-for(let o of items){let pivot=o.pivot=new T.Group;book.add(pivot);let p=o.obj=mesh(new T.PlaneGeometry(o.w,o.h),material(o.a),pivot);p.position.y=o.h/2;p.castShadow=true;p.userData.item=o
+let footShade=use(canvas(512,96));let blur=c.createRadialGradient(256,48,0,256,48,254);blur.addColorStop(0,'#280907ae');blur.addColorStop(.65,'#28070861');blur.addColorStop(1,'#24030000');c.save();c.translate(0,39);c.scale(1,.18);rect(0,-203,512,530,blur);c.restore()
+let contactMap=texture(footShade)
+for(let o of items){let pivot=o.pivot=new T.Group;book.add(pivot);let p=o.obj=mesh(new T.PlaneGeometry(o.w,o.h),material(o.a),pivot);
+if(o.kind!='wheel'&&o.kind!='foot'){
+let edge=mesh(p.geometry,new T.MeshStandardMaterial({alphaMap:null,map:p.material.map,alphaTest:.45,side:T.DoubleSide,color:0x9a531a,emissive:0x412309}),p)
+edge.position.set(.013,-.022,-.026)}
+p.position.y=o.h/2;p.castShadow=true;p.userData.item=o
 
+if(o.kind!='sky'&&!(o.i==5&&o.kind=='foot')){
+let sm=new T.MeshBasicMaterial({map:contactMap,transparent:true,depthWrite:false})
+o.contact=mesh(new T.PlaneGeometry(o.w*1.12,.84),sm);o.contact.position.set(o.x,o.y+.07,.012)}
 if(o.i<5&&o.kind=='rear'){for(let x of [-1,1]){let strut=mesh(new T.BoxGeometry(.065,.65,.045),new T.MeshStandardMaterial({color:0xc3a877}),pivot);strut.position.set(x*o.w*.31,.34,-.04)}}
 }
-boxSetup();let table=mesh(new T.PlaneGeometry(16.4,10.36),new T.ShadowMaterial({opacity:.14}),scene);table.position.z=-.24;scene.fog=new T.Fog(0x1c0c09,26,59)
-let fill=new T.DirectionalLight(0xffedd7,.63);fill.position.set(1,-10,4);scene.add(fill)
+boxSetup()
+let wood=texture($('walnut'));wood.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy())
+let timber=new T.MeshStandardMaterial({map:wood,roughness:.69,bumpMap:wood,bumpScale:.038})
+let table=mesh(new T.BoxGeometry(51,39,.95),timber,scene);table.position.z=-.69
+for(let side of [-1,1]){
+for(let [width,depth,x,y] of [[51,.54,0,side*19.23],[.54,38,side*25.23,0]]){
+let rim=mesh(new T.BoxGeometry(width,depth,.13),new T.MeshStandardMaterial({color:0x57311b,roughness:.42}),scene);rim.position.set(x,y,-.225)
+}}
+scene.fog=new T.Fog(0x200e04,26,59)
+let pool=new T.SpotLight(0xffdb9d,.43,42,.83,.88,1.25);pool.position.set(-2,-2,14);scene.add(pool)
+let warm=new T.DirectionalLight(0xffb54a,.22);warm.position.set(4,6,4);scene.add(warm)
+let fill=new T.DirectionalLight(0xffe6cc,.39);fill.position.set(1,-10,4);scene.add(fill)
 web=true;resize();$('stage').addEventListener('webglcontextlost',()=>{web=false;resize();flatDraw()})}
-function add(i,a,x,y,w,kind,angle){items.push({i,a,x,y,w,h:w*a.height/a.width,kind,angle})}
+function add(i,a,x,y,w,kind,angle){
+if(kind!='photo'&&!(i==5&&kind=='rear')){
+let tmp=use(canvas(a.width,a.height))
+c.drawImage(a,0,0);c.globalCompositeOperation='source-in';rect(0,0,a.width,a.height,grad(0,a.height,'#ffecba','#e6b664','#b57332'))
+use(a);c.save();c.globalCompositeOperation='destination-over'
+for(let [u,v] of [[2,0],[0,2],[-2,0],[0,-2]])c.drawImage(tmp,u,v)
+c.restore()}
+
+if(kind!='photo'&&kind!='rear'||i!=5&&kind=='rear'){
+use(a);c.save();c.globalCompositeOperation='source-atop';c.shadowBlur=0;let sheen=c.createLinearGradient(0,0,a.width,a.height)
+for(let [at,tint] of [[0,'#ffda8439'],[.34,'#ffeedc0a'],[.64,'#56130114'],[1,'#4f0d002b']])sheen.addColorStop(at,tint)
+rect(0,0,a.width,a.height,sheen);c.globalAlpha=.36;rect(0,0,a.width,a.height,c.createPattern(fibres,'repeat'));c.restore()}
+items.push({i,a,x,y,w,h:w*a.height/a.width,kind,angle})}
 const ruby='#e9034f',brass='#f6c672',wine='#480e20',night='#1d1937'
 function bulb(x,y,r=5){c.save();c.shadowBlur=15;c.shadowColor='#ff9900';circle(x,y,r+2,'#b98342');circle(x,y,r,'#fff5c6');c.restore()}
 function frame(x,y,w,h,color,edge=brass,r=9){c.beginPath();c.roundRect(x,y,w,h,r);c.fillStyle=color;c.fill();c.strokeStyle=edge;c.lineWidth=5;c.stroke()}
 function fan(x,y,r,color){c.save();c.translate(x,y);for(let j=-8;j<=8;j++){c.save();c.rotate(j*.176);frame(-r*.081,-r,r*.162,r,j%2?color:milk,brass,18);circle(0,-r+17,6,gold);c.restore()}circle(0,0,r*.43,night);star(0,-r*.16,r*.31,foil(-r*.5,r*.6));c.restore()}
 function cake(){let a=use(canvas(500,480));for(let i=0;i<3;i++){let y=342-i*89,w=414-i*94;frame(250-w/2,y,w,93,['#ff065c','#00d7b4','#ff610c'][i],milk);for(let x=267-w/2;x<244+w/2;x+=32){circle(x,y+8,16,milk);star(x,y+57,11,brass)}}
-for(let x=170;x<=330;x+=40){rect(x-7,95,14,70,red);for(let y=100;y<160;y+=16)line(x-7,y,x+7,y-7,milk,5);bulb(x,78,12);poly([x-11,74,x+4,45,x+11,74],brass)}
-frame(22,435,456,25,night);text('80',320,87,milk,'Georgia',250);grain(500,480);return a}
+for(let x=170;x<=330;x+=40){let g=c.createRadialGradient(x,77,1,x,77,35);g.addColorStop(0,'#ffcc49ee');g.addColorStop(1,'#ffbb0000');circle(x,77,35,g);rect(x-7,95,14,70,red);for(let y=100;y<160;y+=16)line(x-7,y,x+7,y-7,milk,5);bulb(x,78,12);poly([x-11,74,x+4,45,x+11,74],brass)}
+frame(22,435,456,25,night);circle(250,291,57,ruby);circle(250,291,52,brass);circle(250,291,46,ruby);text('80',311,59,milk,'Georgia',250);grain(500,480);return a}
 function cloud(x,y,s){for(let [a,b,r] of [[-68,0,38],[-26,-22,47],[27,-25,59],[80,0,37]])circle(x+a*s,y+b*s,r*s,'#fff4d9');rect(x-75*s,y,160*s,33*s,milk)}
 function flag(x,y,us){
 rect(x,y,9,600,'#ca984b');circle(x+4,y,12,brass)
@@ -190,6 +229,8 @@ for(let y of [364,400,454])rect(288,y,342,12,stone)
 rect(114,467,696,192,stone)
 for(let x=132;x<790;x+=39){rect(x,498,21,114,navy);rect(x-6,488,31,11,milk)}
 poly([240,486,459,398,685,486],milk);poly([286,475,459,414,633,475],'#b79977')
+for(let x=128;x<801;x+=39){rect(x,502,6,110,'#fff5d7');rect(x,608,32,8,'#c69e6c')}
+for(let x=312;x<606;x+=21)rect(x,375,11,20,navy)
 for(let j=0;j<4;j++)rect(116-j*17,630+j*21,698+j*34,22,j%2?'#b89778':milk)
 }else{for(let x of [100,1289]){rect(x,503,17,209,'#52312d');for(let j=0;j<140;j++){let u=x+rand()*178-89,v=438+rand()*170;circle(u,v,13,['#ff3287','#ce0763','#ff7bac'][j%3]);circle(u,v,3,milk)}}for(let j=0;j<8;j++)rect(66+j*10,652+j*9,1250-j*20,10,j%2?'#488d9d':'#65acb2')}}
 if(i==2){
@@ -200,7 +241,10 @@ for(let j=0;j<7;j++)poly([x,y,x-w+j*w*.29,683,x-w+j*w*.29+27,683],'#ffffff1c')
 poly([x-w*.45,y+(683-y)*.45,x,y,x+w*.45,y+(683-y)*.45,x+56,y+136,x+18,y+188,x-31,y+93,x-50,y+165],milk)}
 }else if(k==2){for(let j=0;j<38;j++){let x=rand()*1400;pine(x,718,x<756?140+rand()*204:75+rand()*44,navy)}
 for(let j=0;j<8;j++){let x=175+j*72,y=561+Math.sin(j)*26;rect(x,y,71,719-y,[red,teal,gold][j%3]);poly([x-6,y,x+36,y-39,x+78,y],milk);rect(x+19,y+28,26,53,navy)}}}
-if(i==3){if(!k){circle(700,390,337,grad(52,674,'#ffb800','#ff413f'));cloud(283,251,1);cloud(1060,214,.8)
+if(i==3){if(!k){circle(700,390,337,grad(52,674,'#ffb800','#ff413f'));
+for(let j=0;j<28;j++){let a=j*pi/14;poly([700,390,700+336*Math.cos(a),390+336*Math.sin(a),700+336*Math.cos(a+.1),390+336*Math.sin(a+.1)],'#ffdb7755')}
+for(let j=0;j<61;j++){let u=j*pi/60;star(700+311*Math.cos(u),390-311*Math.sin(u),8,milk)}
+cloud(283,251,1);cloud(1060,214,.8)
 for(let j=0;j<6;j++){let x=[130,288,474,912,1115,1264][j],y=115+j%3*63;line(x,y,x+47,680,milk,4);circle(x,y,79,[ruby,teal,gold][j%3]);text('♥',y+21,64,milk,'Georgia',x)}
 }else if(k==1){for(let j=0;j<38;j++){let x=j*37;circle(x,689,65+rand()*83,j%2?teal:'#498978');star(x,655,12,brass)}}else{for(let j=0;j<35;j++){let x=j*40+18,y=643+rand()*40;line(x,y,x,720,teal,5);for(let k=0;k<5;k++)circle(x+13*Math.cos(k*1.26),y+13*Math.sin(k*1.26),9,milk);circle(x,y,7,gold)}}}
 if(i==4){if(!k){for(let [x,y,w] of [[56,313,373],[864,252,475],[352,91,589]]){
@@ -216,6 +260,12 @@ if(!k){circle(700,393,351,grad(42,702,'#0547df','#00bffc','#ff9300'));cloud(306,
 for(let j=0;j<3;j++){let x=[215,1218,891][j],y=[144,167,120][j];for(let v=0;v<21;v++){let b=v*pi*2/21;line(x+Math.cos(b)*44,y+Math.sin(b)*44,x+Math.cos(b)*110,y+Math.sin(b)*110,j%2?brass:'#f79477',5);star(x+Math.cos(b)*124,y+Math.sin(b)*124,9,milk)}}
 c.setLineDash([11,12]);line(286,350,654,155,milk,5);c.setLineDash([]);plane(750,142,1.45,milk)}
 else if(k==2){for(let x of [135,1267]){cloud(x,607,1.08);cloud(x+48,678,1);star(x,498,35,brass)}}}
+if(k==2){
+let tone=['','#0e4166','#17534c','#912334','#124784','#922037'][i]
+if(i<5){frame(56,684,1288,32,tone,'#ecb647',6)
+for(let x=78;x<1340;x+=40){bulb(x,700,5);star(x+20,700,6,brass)}
+for(let x of [62,1338]){circle(x,700,17,brass);star(x,700,13,tone)}}
+}
 grain(1400,720);return a}
 let present,lid,baseBox,giftTime=0,wave=0
 function wrapPaper(){
@@ -313,16 +363,18 @@ leaf.material=mats[k*2];b.material=reverseMats[k*2+1];leaf.material.side=T.Front
 for(let j=0;j<p.count;j++){let x=base[j*3],y=base[j*3+1],a=u*pi+Math.sin(pi*u)*(.46*(.52-x/8)+.065*y/5);p.setXYZ(j,x*Math.cos(a),y,.018+x*Math.sin(a))}
 p.needsUpdate=true;g.computeVertexNormals();b.geometry.computeVertexNormals();leaf.frustumCulled=b.frustumCulled=false;shadow.position.set(5*Math.cos(pi*u),0,.009);shadow.material.opacity=Math.sin(pi*u)*.78
 }
-movePresent();for(let o of items){let v=o.pivot;v.visible=!(o.i==5&&o.kind=="rear"&&states[5]<=.28)&&o.i==index&&progress>.01&&!turn;if(!v.visible)continue;let a=place(o,progress);if(o.kind=="wheel")o.obj.rotation.z=spin;v.position.set(a.x,a.y,a.z);v.rotation.set(a.angle,0,a.r);v.scale.set(a.sx,progress*a.sy,1)}
+movePresent();for(let o of items){let v=o.pivot;v.visible=!(o.i==5&&o.kind=="rear"&&states[5]<=.28)&&o.i==index&&progress>.01&&!turn;if(o.contact){o.contact.visible=v.visible;o.contact.material.opacity=(o.kind=='foot'?.86:.64)*progress}
+if(!v.visible)continue;let a=place(o,progress);if(o.kind=="wheel")o.obj.rotation.z=spin;v.position.set(a.x,a.y,a.z);v.rotation.set(a.angle,0,a.r);v.scale.set(a.sx,progress*a.sy,1)}
 let n=k+u,center=4*(1-clamp(n))-4*clamp(n-5),wide=1-Math.abs(center)/4
 hx+=(hoverX-hx)*.126;hy+=(hoverY-hy)*.126
-let drift=still?0:.011*Math.sin(t*.00043),tilt=(.09+.76*wide+pitch+hy)*(1-focus)
-let dist=Math.max(19.8+wide*3.5,(16.6+17.4*wide)/cam.aspect)/zoom
-let cx=center+(4-center)*focus;dist+=(Math.max(16.7,13.4/cam.aspect)-dist)*focus
-let z=wide*2.32*(1-focus)
-cam.position.set(cx+(yaw+hx+drift)*(1-focus)*dist,-Math.sin(tilt)*dist,z+Math.cos(tilt)*dist);cam.up.set(0,Math.cos(tilt),Math.sin(tilt));cam.lookAt(cx,0,z);scene.fog.near=dist+4;scene.fog.far=dist+30;renderer.render(scene,cam)}
+let drift=still?0:.01*Math.sin(t*.00043),tilt=clamp(.12+.975*wide+pitch+hy,.025,1.31)
+let dist=Math.max(17.9+wide*2.28,(15.5+16.95*wide)/cam.aspect)/zoom
+let z=wide*2.48,az=wide*(-.187+hx+yaw+drift)+(1-wide)*(.24*hx+yaw)
+cam.position.set(center+Math.sin(az)*Math.sin(tilt)*dist,-Math.cos(az)*Math.sin(tilt)*dist,z+Math.cos(tilt)*dist)
+cam.up.set(0,0,1);cam.lookAt(center,0,z)
+scene.fog.near=dist+1.7;scene.fog.far=dist+19;renderer.render(scene,cam)}
 let ratio=Math.min(devicePixelRatio,phone?1.45:2),focus=0
-function resize(){let h=Math.max(150,innerHeight-(innerWidth<=820&&innerHeight>510?159:105));$('mesa').style.height=Math.max(100,h-innerHeight*.032-8)+'px';$('dust').width=innerWidth;$('dust').height=innerHeight;$('stage').style.height=h+'px';if(web){renderer.setPixelRatio(ratio);renderer.setSize(innerWidth,h,false);cam.aspect=innerWidth/h;cam.updateProjectionMatrix()}else $('flat').hidden=false}
+function resize(){let h=Math.max(150,innerHeight-(innerWidth<=820&&innerHeight>510?159:105));$('mesa').style.height=Math.max(100,h-innerHeight*.032-8)+'px';$('dust').width=innerWidth;$('dust').height=innerHeight;$('stage').style.height=h+'px';document.body.classList.toggle('flat',!web);if(web){renderer.setPixelRatio(ratio);renderer.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/h;cam.setViewOffset(innerWidth,h,0,0,innerWidth,innerHeight);cam.updateProjectionMatrix()}else $('flat').hidden=false}
 function flatDraw(){let f=$('flat');f.width=index>0&&index<6?1600:800;f.height=1000;use(f);c.drawImage(pages[Math.max(0,index*2-1)],0,0);if(f.width==1600)c.drawImage(pages[index*2],800,0)
 for(let o of items)if(o.i==index&&!(index==5&&!reveal&&o.kind=="rear")){let a=place(o,1);c.save();c.translate(800+a.x*94,482-a.y*18);c.scale(.94*a.sx,.56*a.sy);c.translate(0,-o.h*50);c.rotate(o.kind=='wheel'?-spin:-a.r);c.drawImage(o.a,-o.w*50,-o.h*50,o.w*100,o.h*100);c.restore()}if(index==5&&states[5]<.84)flatGift()}
 let particles=[],motes=Array.from({length:83},()=>[rand(),rand(),rand()*2.3])
